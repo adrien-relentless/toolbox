@@ -1,0 +1,47 @@
+# Pousser un tag vX.Y.Z teste, compile et publie la version Windows dans une release GitHub,
+# avec son empreinte SHA-256 (vérifiée par le script PromptToShell).
+# Généré par IA (Claude Code).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Installer
+        run: python -m pip install -e ".[dev,build]"
+
+      - name: Tester
+        run: python -m pytest -q
+
+      - name: Compiler
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          pyinstaller --noconfirm ToolBox.spec
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $zip = "ToolBox-$v-win-x64.zip"
+          Compress-Archive -Path dist/ToolBox/* -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "$zip.sha256" -Value "$hash  $zip" -Encoding ascii -NoNewline
+
+      - name: Publier la release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *-win-x64.zip
+            *-win-x64.zip.sha256
+          generate_release_notes: true
+          body: "Logiciel généré par IA (Claude, d'Anthropic, via Claude Code)."

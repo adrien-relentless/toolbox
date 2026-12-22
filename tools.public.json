@@ -1,0 +1,20 @@
+{
+  "tools": [
+    {
+      "name": "ScreenDump",
+      "p2s": "screendump"
+    },
+    {
+      "name": "Scanless",
+      "p2s": "scanless"
+    },
+    {
+      "name": "iCable",
+      "p2s": "icable"
+    },
+    {
+      "name": "ClearSweep",
+      "p2s": "clearsweep"
+    }
+  ]
+}
